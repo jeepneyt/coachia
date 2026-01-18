@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CoachIA – IA générative gratuite</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; padding:20px; }
+    h1, h2, h3 { color:#111; }
+    textarea, input, select { width:100%; padding:10px; margin:8px 0; }
+    button { padding:12px; background:#000; color:#fff; border:none; border-radius:8px; }
+    .card { background:#fff; padding:15px; border-radius:12px; margin-top:20px; }
+    .small { color:#555; font-size:12px; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+<h1>CoachIA – IA générative (gratuite & connectée)</h1>
+<p class="small">Propulsé par HuggingFace (modèle open-source, sans clé API)</p>
+
+<select id="public">
+  <option>Dirigeants</option>
+  <option>Équipe</option>
+</select>
+
+<textarea id="contexte" placeholder="Contexte de l'entreprise"></textarea>
+<textarea id="objectif" placeholder="Objectif du coaching"></textarea>
+
+<button onclick="generate()">Générer programme & scripts</button>
+
+<div id="output"></div>
+
+<script>
+async function generate() {
+  const contexte = document.getElementById('contexte').value;
+  const objectif = document.getElementById('objectif').value;
+  const publicCible = document.getElementById('public').value;
+
+  const prompt = `
+Tu es un coach professionnel senior spécialisé en coaching d'entreprise.
+Public: ${publicCible}
+Contexte: ${contexte}
+Objectif: ${objectif}
+
+Génère un programme de coaching de 6 séances de 1h30.
+Pour CHAQUE séance, fournis :
+- un titre
+- un déroulé MOT POUR MOT pour le coach (phrases exactes)
+- 1 exercice pratique détaillé
+- questions de débrief
+
+Ensuite, fournis une bibliothèque de 10 exercices de coaching classés par objectif.
+Réponds en français, structuré, clair et directement utilisable.
+`;
+
+  document.getElementById('output').innerHTML = "<div class='card'>Génération en cours…</div>";
+
+  const response = await fetch(
+    "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.2",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inputs: prompt })
+    }
+  );
+
+  const data = await response.json();
+  const text = data[0]?.generated_text || JSON.stringify(data);
+
+  document.getElementById('output').innerHTML = `
+    <div class="card">
+      <h2>Programme généré</h2>
+      <pre>${text}</pre>
+    </div>`;
+}
+</script>
+
+</body>
+</html>
